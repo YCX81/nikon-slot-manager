@@ -64,7 +64,7 @@
 本项目基于 **MIT License** 开源，并使用了以下 MIT 许可开源项目（完整许可文本亦内嵌于 `Nikon-Slot-Manager.html` 中的 `#third-party-license` 区块）：
 
 * [`lut-to-np3`](https://github.com/YCX81/lut-to-np3) — 本地 `.cube` → Nikon Flexible Color `.NP3` 拟合引擎与离线模型。
-* [`nikon-flexible-color-picture-control`](https://github.com/tomikawa/nikon-flexible-color-picture-control) — Copyright (c) 2025 TOMIKAWA Sotaro (**MIT**)。
+* [`nikon-flexible-color-picture-control`](https://github.com/ssssota/nikon-flexible-color-picture-control) — Copyright (c) 2025 TOMIKAWA Sotaro (**MIT**)。
 * [`spectral_film_lut`](https://github.com/JanLohse/spectral_film_lut) — Copyright (c) Jan Lohse (**MIT**)。
 * [`GRKit`](https://github.com/ahonn/GRKit) — Copyright (c) ahonn (**MIT**)。
 * [`t3mujinpack`](https://github.com/t3mujinpack/t3mujinpack) — Copyright (c) João Almeida (**MIT**)。
@@ -133,7 +133,7 @@ To respect vendor licensing terms, proprietary Fujifilm and Ricoh LUT files are 
 Released under the **MIT License**. This project incorporates and complies with the following MIT-licensed projects (full license texts are also embedded inside `Nikon-Slot-Manager.html` under `#third-party-license`):
 
 * [`lut-to-np3`](https://github.com/YCX81/lut-to-np3) — Local `.cube` → Nikon Flexible Color `.NP3` fitting engine.
-* [`nikon-flexible-color-picture-control`](https://github.com/tomikawa/nikon-flexible-color-picture-control) — Copyright (c) 2025 TOMIKAWA Sotaro (**MIT**).
+* [`nikon-flexible-color-picture-control`](https://github.com/ssssota/nikon-flexible-color-picture-control) — Copyright (c) 2025 TOMIKAWA Sotaro (**MIT**).
 * [`spectral_film_lut`](https://github.com/JanLohse/spectral_film_lut) — Copyright (c) Jan Lohse (**MIT**).
 * [`GRKit`](https://github.com/ahonn/GRKit) — Copyright (c) ahonn (**MIT**).
 * [`t3mujinpack`](https://github.com/t3mujinpack/t3mujinpack) — Copyright (c) João Almeida (**MIT**).
