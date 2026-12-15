@@ -4,18 +4,18 @@
 
 ---
 
-A single-file, zero-install, cross-platform browser tool for managing **Fenestra** extended Custom Picture Control slots (`C-10`–`C-64` / `C32`, memory card `FENESTRA/scXXXXXXXX.rec`) on Nikon cameras.
+A single-file, zero-install, cross-platform browser tool for managing extended Custom Picture Control slots (`C-10`–`C-64` / `C32`, memory card `FWEXT/scXXXXXXXX.rec`, with full backward compatibility for legacy `FENESTRA/` cards) on Nikon cameras.
 
 No USB drivers, bridge daemons, or CLI required: launch directly via **[GitHub Pages (Live Web App) ↗](https://ycx81.github.io/nikon-slot-manager/)**, or download the single self-contained file [`Nikon-Slot-Manager.html`](./Nikon-Slot-Manager.html) to run completely offline on **macOS, Windows, or Linux** (100% local processing, nothing is ever uploaded; automatically matches your system language and supports manual switching across **8 languages**: `English / 简体中文 / 繁體中文 / 日本語 / 한국어 / Deutsch / Français / Español`).
 
-> **Hardware Verified On**: Nikon Z8 (FW C 3.11 + Fenestra `slotcard.wlm` C32 / C64). The UI and packaging are designed to be model-agnostic for future Nikon camera support.
+> **Hardware Verified On**: Nikon Z8 (`z8-extended` `C 4.71+` using `FWEXT/`, as well as legacy FW C 3.11 + Fenestra `slotcard.wlm` C32 / C64 using `FENESTRA/`). I designed the UI and packaging to be model-agnostic for future Nikon camera support.
 
 ![UI Overview (English)](assets/ui-en.jpg)
 
 ## Key Features
 
-* **Direct Memory Card Live R/W (Zero Install, Never Scans `DCIM/`)**: In Chrome or Edge (both on GitHub Pages and local `file://`), click **📂 Open Card FENESTRA** and pick the **`FENESTRA`** subfolder on your memory card to read existing slots and write changes directly to `scXXXXXXXX.rec` in real time.
-* **Universal Cross-Browser Fallback**: On Safari, Firefox, or mobile devices, loads card data in read-only mode and exports the new `scXXXXXXXX.rec` generation file(s) via **💾 Save to Card (.zip)** — simply copy them into `FENESTRA/` on your card.
+* **Direct Memory Card Live R/W (Zero Install, Never Scans `DCIM/`)**: In Chrome or Edge (both on GitHub Pages and local `file://`), click **📂 Open Card FWEXT** and pick the **`FWEXT`** subfolder on your memory card (legacy **`FENESTRA`** cards are also detected and opened seamlessly, with the active folder name shown in the status badge; if a parent directory contains both, `FWEXT/` takes priority) to read existing slots and write changes directly to `scXXXXXXXX.rec` in real time.
+* **Universal Cross-Browser Fallback**: On Safari, Firefox, or mobile devices, loads card data in read-only mode (supporting both `FWEXT/` and legacy `FENESTRA/`) and exports the new `scXXXXXXXX.rec` generation file(s) via **💾 Save to Card (.zip)** — simply copy them into `FWEXT/` (or `FENESTRA/` on legacy cards) on your card.
 * **All 55 Extended Slots (`C-10`–`C-64`) on One Screen**:
   * Compact 5-column pill grid for Photo & Video banks with **Sync Both** or independent per-bank editing, plus **C64 / C32** slot capacity selector.
   * **Inline Micro-Actions**: Set boot default (`★`), double-click or click `✎` to rename (`1–19` ASCII chars), drag-and-drop cards to swap (or click `⇄` to move/copy/swap), and delete (`×`, updates the `sc*.rec` generation index cleanly).
@@ -28,14 +28,16 @@ No USB drivers, bridge daemons, or CLI required: launch directly via **[GitHub P
 ## Quick Start
 
 1. Open **[https://ycx81.github.io/nikon-slot-manager/](https://ycx81.github.io/nikon-slot-manager/)** or download [`Nikon-Slot-Manager.html`](./Nikon-Slot-Manager.html) and open it in Chrome or Edge.
-2. Insert your camera memory card into a card reader, click **📂 Open Card FENESTRA**, and select the **`FENESTRA`** subfolder inside the card *(do not pick the drive root)*.
+2. Insert your camera memory card into a card reader, click **📂 Open Card FWEXT**, and select the **`FWEXT`** subfolder inside the card *(legacy **`FENESTRA`** cards are also supported seamlessly; do not pick the drive root)*.
 3. Organize your slots:
    * Keep existing custom slots and append presets: click **Fill Filtered to Empty Slots**;
    * Batch fill from `C-10`: click **⚡ Fill 39 Looks**;
    * Add your own looks: drag `.NP3` or `.cube` files directly onto any slot.
 4. In Chrome / Edge live R/W mode, every edit is flushed automatically (the green header pill tracks the active `head` generation). Safely eject the card, insert it into your camera, and power on.
 
-> **Dual-Slot Camera Note (e.g., Nikon Z8)**: When both CFexpress (Slot A) and SD (Slot B) cards are inserted and both contain a `FENESTRA/` folder, the camera prioritizes **Slot A (CFexpress)** at boot. Make sure you edit the `FENESTRA/` folder on the card your camera boots from.
+> **Card Folder & Dual-Slot Note (e.g., Nikon Z8)**:
+> * `z8-extended` `C 4.71+` uses **`FWEXT/`** as the primary card folder while remaining backward-compatible with legacy **`FENESTRA/`** cards. Nikon Slot Manager opens either folder directly and prioritizes `FWEXT/` if both exist in a parent directory.
+> * When both CFexpress (Slot A) and SD (Slot B) cards are inserted and both contain a slot folder (`FWEXT/` or `FENESTRA/`), the camera prioritizes **Slot A (CFexpress)** at boot. Make sure you edit the folder on the card your camera boots from.
 
 ## Built-in Presets (39 · All MIT-Licensed)
 

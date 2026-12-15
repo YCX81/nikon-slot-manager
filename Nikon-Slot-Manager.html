@@ -107,7 +107,7 @@ main{
 .sync-check input{accent-color:var(--orange);cursor:pointer;margin:0}
 
 .usage-badge{font:600 clamp(11px,0.75vw,12px) ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);background:#f3f2ec;border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap}
-.status-inline{display:inline-flex;align-items:center;gap:6px;font-size:clamp(11.5px,0.78vw,12.5px);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:clamp(220px,30vw,680px)}
+.status-inline{display:inline-flex;align-items:center;gap:6px;font-size:clamp(11.5px,0.78vw,12.5px);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(100%,680px)}
 .status-inline.busy{color:var(--orange);font-weight:550}
 .status-inline.busy::before{content:"";width:11px;height:11px;border-radius:50%;border:1.8px solid #e7c2b3;border-top-color:var(--orange);animation:spin-ring .65s linear infinite;flex-shrink:0}
 .status-inline.ok{color:var(--green);font-weight:550}
@@ -247,13 +247,13 @@ main{
     <span class="mark">NK<span>■</span></span>
     <div class="brand-text">
       <strong data-i18n="brandTitle">Nikon Slot Manager</strong>
-      <small data-i18n="brandSub">Direct Memory Card FENESTRA Slot Manager</small>
+      <small data-i18n="brandSub">Direct Memory Card FWEXT Slot Manager</small>
     </div>
     <span class="card-pill" id="cardStatePill"><span class="dot"></span><span id="cardStateText">Offline Staging</span></span>
   </div>
 
   <div class="header-right">
-    <button type="button" class="btn primary" id="btnOpenCard" data-i18n="openCardBtn" data-i18n-title="openCardTip" title="Select the FENESTRA folder on your memory card (direct R/W without scanning DCIM photos)">📂 Open Card FENESTRA</button>
+    <button type="button" class="btn primary" id="btnOpenCard" data-i18n="openCardBtn" data-i18n-title="openCardTip" title="Select the FWEXT folder (or legacy FENESTRA folder) on your memory card (direct R/W without scanning DCIM photos)">📂 Open Card FWEXT</button>
     <button type="button" class="btn accent" id="btnSaveCard" data-i18n="saveZipBtn">💾 Save to Card (.zip)</button>
     <div class="lang-select-wrap" id="langSwitch" data-i18n-title="langTip" title="Language">
       <svg class="lang-globe" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8a9.5 9.5 0 0 1 0 12.4M8 1.8a9.5 9.5 0 0 0 0 12.4"/></svg>
@@ -4278,7 +4278,7 @@ return {serialize, deserialize};
   return { crc32, createZip, extractZip };
 });
 </script>
-<script>/* Nikon Z8 (Fenestra C32/C64) Memory Card Store (FENESTRA/SC*.REC) & NP3<->SC_RECORD Codec.
+<script>/* Nikon Z8 (z8-extended / Fenestra C32/C64) Memory Card Store (FWEXT/SC*.REC, legacy FENESTRA/) & NP3<->SC_RECORD Codec.
  * Zero dependencies; 100% pure JS port verified against Z8 C3.11 ARM64 parsers and slotcard.c. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -4899,7 +4899,7 @@ return {serialize, deserialize};
   }
 
   /**
-   * Load the slot store from a Map<gen, Uint8Array> of FENESTRA/scXXXXXXXX.rec files,
+   * Load the slot store from a Map<gen, Uint8Array> of FWEXT/scXXXXXXXX.rec (or legacy FENESTRA/) files,
    * using the exact gallop + bisect head probe and 64-gen walkback in slotcard.c.
    */
   function loadStoreFromFiles(filesMap) {
@@ -4945,8 +4945,8 @@ return {serialize, deserialize};
     }
     if (!headFile) {
       throw bErr(
-        '未在所选 FENESTRA 文件中校验到有效的 sc*.rec 记录（文件可能损坏或非 Z8 格式）。',
-        'No valid sc*.rec record found in selected FENESTRA files (corrupt or unsupported format).'
+        '未在所选 FWEXT / FENESTRA 文件中校验到有效的 sc*.rec 记录（文件可能损坏或非 Z8 格式）。',
+        'No valid sc*.rec record found in selected FWEXT / FENESTRA files (corrupt or unsupported format).'
       );
     }
 
@@ -5095,7 +5095,7 @@ return {serialize, deserialize};
 
   /**
    * Non-destructive snapshot of the store compacted into clean sc00000001.rec.. files
-   * (used when creating files for a brand-new / empty FENESTRA folder).
+   * (used when creating files for a brand-new / empty FWEXT folder).
    */
   function buildCompactedFiles(store) {
     const storeId = store.storeId || randomStoreId();
@@ -5382,13 +5382,13 @@ return {serialize, deserialize};
     en: {
       docTitle: 'Nikon Slot Manager',
       brandTitle: 'Nikon Slot Manager',
-      brandSub: 'Direct Memory Card FENESTRA Slot Manager',
+      brandSub: 'Direct Memory Card FWEXT Slot Manager',
       stateOffline: 'Offline Staging',
-      stateRw: 'Card Live · FENESTRA',
-      stateRo: 'Card Loaded · ZIP Export',
-      openCardBtn: '📂 Open Card FENESTRA',
-      reopenCardBtn: '📂 Switch FENESTRA',
-      openCardTip: 'Select the FENESTRA folder on your memory card (direct R/W without scanning DCIM photos)',
+      stateRw: (dir = 'FWEXT') => `Card Live · ${dir}`,
+      stateRo: (dir) => (dir ? `Card Loaded · ${dir} (ZIP)` : 'Card Loaded · ZIP Export'),
+      openCardBtn: '📂 Open Card FWEXT',
+      reopenCardBtn: '📂 Switch FWEXT',
+      openCardTip: 'Select the FWEXT folder (or legacy FENESTRA folder) on your memory card (direct R/W without scanning DCIM photos)',
       saveZipBtn: '💾 Save to Card (.zip)',
       saveZipPending: (n) => `💾 Save Card (${n}) (.zip)`,
       refreshRwBtn: '↻ Reload Card',
@@ -5454,12 +5454,12 @@ return {serialize, deserialize};
       repCustomName: 'Name in Camera (1–19 ASCII)',
       repPickFileBtn: 'Pick Local File…',
       writeSlotBtn: 'Write Slot',
-      initHint: 'Click "Open Card FENESTRA" and pick the FENESTRA folder on your card for live R/W',
-      connectedRw: (head, occ0, occ1) => `Connected FENESTRA R/W (head #${head}): Photo ${occ0}, Video ${occ1}`,
-      loadedRo: (head) => `Loaded FENESTRA read-only (head #${head}): Export ZIP to save`,
-      driveRootBlocked: 'Browser blocks drive roots: open the FENESTRA subfolder inside your card instead.',
-      noFenestraFound: 'No FENESTRA folder or sc*.rec files found in selected directory.',
-      loadedCardRo: (head, occ0, occ1) => `Loaded card (head #${head}): Photo ${occ0}, Video ${occ1}. Click Save to export .rec`,
+      initHint: 'Click "Open Card FWEXT" and pick FWEXT (or legacy FENESTRA) on your card',
+      connectedRw: (head, occ0, occ1, dir = 'FWEXT') => `Connected ${dir} R/W (head #${head}): Photo ${occ0}, Video ${occ1}`,
+      loadedRo: (head, dir = 'FWEXT') => `Loaded ${dir} read-only (head #${head}): Export ZIP to save`,
+      driveRootBlocked: 'Browser blocks drive roots: open the FWEXT (or legacy FENESTRA) subfolder inside your card instead.',
+      noCardDirFound: 'No FWEXT / FENESTRA folder or sc*.rec files found in selected directory.',
+      loadedCardRo: (head, occ0, occ1, dir) => `Loaded ${dir || 'card'} (head #${head}): Photo ${occ0}, Video ${occ1}. Click Save to export .rec`,
       writingCard: (i, total, name) => `Writing to card (${i}/${total}) · ${name}…`,
       writingBtn: (i, total) => `Writing ${i}/${total}`,
       writeSizeMismatch: (name) => `Size verification failed after writing ${name}.`,
@@ -5468,7 +5468,7 @@ return {serialize, deserialize};
       pendingSaveSuffix: ' · Click Save to export .rec',
       noUnsavedChanges: (head) => `No unsaved changes (card head #${head}).`,
       addFilterFirst: 'Add at least one filter first.',
-      exportedRecFiles: (names) => `Exported ${names} — copy into card FENESTRA/`,
+      exportedRecFiles: (names, dir) => `Exported ${names} — copy into card ${dir ? dir + '/' : 'FWEXT/ (or legacy FENESTRA/)'}`,
       noValidFilterFiles: 'No valid .NP3, .cube, or .zip filter files found.',
       parsingNp3: (i, total, name) => `Parsing .NP3 (${i}/${total}) · ${name}…`,
       convertingCube: (name, i, total) => `Converting ${name} (${i}/${total})…`,
@@ -5501,13 +5501,13 @@ return {serialize, deserialize};
     zh: {
       docTitle: 'Nikon 滤镜槽管理器 · Nikon Slot Manager',
       brandTitle: 'Nikon 滤镜槽管理器',
-      brandSub: '存储卡 FENESTRA 滤镜槽直接管理',
+      brandSub: '存储卡 FWEXT 滤镜槽直接管理',
       stateOffline: '离线编排',
-      stateRw: '已直连卡 · FENESTRA',
-      stateRo: '已加载卡 · 导出写入',
-      openCardBtn: '📂 打开卡内 FENESTRA',
-      reopenCardBtn: '📂 切换 FENESTRA 目录',
-      openCardTip: '选择存储卡内的 FENESTRA 文件夹（直连读写，不扫描 DCIM 照片目录）',
+      stateRw: (dir = 'FWEXT') => `已直连卡 · ${dir}`,
+      stateRo: (dir) => (dir ? `已加载卡 · ${dir} (导出)` : '已加载卡 · 导出写入'),
+      openCardBtn: '📂 打开卡内 FWEXT',
+      reopenCardBtn: '📂 切换 FWEXT 目录',
+      openCardTip: '选择存储卡内的 FWEXT 文件夹（兼容旧版 FENESTRA，直连读写，不扫描 DCIM 照片目录）',
       saveZipBtn: '💾 保存到存储卡 (.zip)',
       saveZipPending: (n) => `💾 保存到存储卡 (${n}) (.zip)`,
       refreshRwBtn: '↻ 重新读取',
@@ -5573,12 +5573,12 @@ return {serialize, deserialize};
       repCustomName: '写入名称 (1–19 ASCII)',
       repPickFileBtn: '选择本地文件…',
       writeSlotBtn: '写入此槽',
-      initHint: '点右上角「打开卡内 FENESTRA」，选择存储卡里的 FENESTRA 文件夹即可直连读写（不扫照片）',
-      connectedRw: (head, occ0, occ1) => `已直连存储卡 FENESTRA（head #${head}）：照片 ${occ0} / 视频 ${occ1} 槽，所有修改实时写卡`,
-      loadedRo: (head) => `已以只读方式读取 FENESTRA（head #${head}）：修改后请点右上角导出 ZIP`,
-      driveRootBlocked: '浏览器限制直接打开磁盘根目录：请点进存储卡里的 FENESTRA 文件夹后再点确定。',
-      noFenestraFound: '所选目录中未找到 FENESTRA 或 sc*.rec 文件（请选择存储卡内的 FENESTRA 文件夹）。',
-      loadedCardRo: (head, occ0, occ1) => `已读取存储卡（head #${head}）：照片 ${occ0} / 视频 ${occ1} 槽。编辑完成后点「保存到存储卡 (.zip)」`,
+      initHint: '点「打开卡内 FWEXT」选卡内 FWEXT（兼容旧版 FENESTRA）即可直连读写',
+      connectedRw: (head, occ0, occ1, dir = 'FWEXT') => `已直连存储卡 ${dir}（head #${head}）：照片 ${occ0} / 视频 ${occ1} 槽，所有修改实时写卡`,
+      loadedRo: (head, dir = 'FWEXT') => `已以只读方式读取 ${dir}（head #${head}）：修改后请点右上角导出 ZIP`,
+      driveRootBlocked: '浏览器限制直接打开磁盘根目录：请点进存储卡里的 FWEXT（或旧版 FENESTRA）文件夹后再点确定。',
+      noCardDirFound: '所选目录中未找到 FWEXT / FENESTRA 或 sc*.rec 文件（请选择存储卡内的 FWEXT 或旧版 FENESTRA 文件夹）。',
+      loadedCardRo: (head, occ0, occ1, dir) => `已读取${dir ? ' ' + dir : '存储卡'}（head #${head}）：照片 ${occ0} / 视频 ${occ1} 槽。编辑完成后点「保存到存储卡 (.zip)」`,
       writingCard: (i, total, name) => `正在写入存储卡 (${i}/${total}) · ${name}…`,
       writingBtn: (i, total) => `写卡中 ${i}/${total}`,
       writeSizeMismatch: (name) => `写入 ${name} 后校验长度不符。`,
@@ -5587,7 +5587,7 @@ return {serialize, deserialize};
       pendingSaveSuffix: ' · 点右上角「保存到存储卡」写回卡',
       noUnsavedChanges: (head) => `当前卡数据（head #${head}）暂无新改动。`,
       addFilterFirst: '请先在左侧槽位中添加至少一个滤镜再保存。',
-      exportedRecFiles: (names) => `已导出 ${names} → 解压放入存储卡 FENESTRA 文件夹即可`,
+      exportedRecFiles: (names, dir) => `已导出 ${names} → 解压放入存储卡 ${dir || 'FWEXT（旧卡 FENESTRA）'} 文件夹即可`,
       noValidFilterFiles: '未找到有效的 .NP3、.cube 或包含 .NP3 的 .zip 文件。',
       parsingNp3: (i, total, name) => `正在解析 .NP3 (${i}/${total}) · ${name}…`,
       convertingCube: (name, i, total) => `正在转换 ${name} (${i}/${total})…`,
@@ -5620,13 +5620,13 @@ return {serialize, deserialize};
     'zh-TW': {
       docTitle: 'Nikon 濾鏡槽管理器 · Nikon Slot Manager',
       brandTitle: 'Nikon 濾鏡槽管理器',
-      brandSub: '記憶卡 FENESTRA 濾鏡槽直接管理',
+      brandSub: '記憶卡 FWEXT 濾鏡槽直接管理',
       stateOffline: '離線編排',
-      stateRw: '已直連記憶卡 · FENESTRA',
-      stateRo: '已載入記憶卡 · 匯出寫入',
-      openCardBtn: '📂 開啟卡內 FENESTRA',
-      reopenCardBtn: '📂 切換 FENESTRA 資料夾',
-      openCardTip: '選擇記憶卡內的 FENESTRA 資料夾（直連讀寫，不掃描 DCIM 照片目錄）',
+      stateRw: (dir = 'FWEXT') => `已直連記憶卡 · ${dir}`,
+      stateRo: (dir) => (dir ? `已載入卡 · ${dir} (匯出)` : '已載入記憶卡 · 匯出寫入'),
+      openCardBtn: '📂 開啟卡內 FWEXT',
+      reopenCardBtn: '📂 切換 FWEXT 資料夾',
+      openCardTip: '選擇記憶卡內的 FWEXT 資料夾（相容舊版 FENESTRA，直連讀寫，不掃描 DCIM 照片目錄）',
       saveZipBtn: '💾 儲存到記憶卡 (.zip)',
       saveZipPending: (n) => `💾 儲存到記憶卡 (${n}) (.zip)`,
       refreshRwBtn: '↻ 重新讀取',
@@ -5692,12 +5692,12 @@ return {serialize, deserialize};
       repCustomName: '寫入機身名稱 (1–19 ASCII)',
       repPickFileBtn: '選擇本機檔案…',
       writeSlotBtn: '寫入此槽',
-      initHint: '點右上角「開啟卡內 FENESTRA」，選擇記憶卡裡的 FENESTRA 資料夾即可直連讀寫（不掃描照片）',
-      connectedRw: (head, occ0, occ1) => `已直連記憶卡 FENESTRA（head #${head}）：照片 ${occ0} / 影片 ${occ1} 槽，所有修改即時寫卡`,
-      loadedRo: (head) => `已以唯讀方式讀取 FENESTRA（head #${head}）：修改後請點右上角匯出 ZIP`,
-      driveRootBlocked: '瀏覽器限制直接開啟磁碟根目錄：請點進記憶卡裡的 FENESTRA 資料夾後再確認。',
-      noFenestraFound: '所選目錄中找不到 FENESTRA 或 sc*.rec 檔案（請選擇記憶卡內的 FENESTRA 資料夾）。',
-      loadedCardRo: (head, occ0, occ1) => `已讀取記憶卡（head #${head}）：照片 ${occ0} / 影片 ${occ1} 槽。編輯完成後請點「儲存到記憶卡 (.zip)」`,
+      initHint: '點「開啟卡內 FWEXT」選卡內 FWEXT（相容舊版 FENESTRA）即可直連讀寫',
+      connectedRw: (head, occ0, occ1, dir = 'FWEXT') => `已直連記憶卡 ${dir}（head #${head}）：照片 ${occ0} / 影片 ${occ1} 槽，所有修改即時寫卡`,
+      loadedRo: (head, dir = 'FWEXT') => `已以唯讀方式讀取 ${dir}（head #${head}）：修改後請點右上角匯出 ZIP`,
+      driveRootBlocked: '瀏覽器限制直接開啟磁碟根目錄：請點進記憶卡裡的 FWEXT（或舊版 FENESTRA）資料夾後再確認。',
+      noCardDirFound: '所選目錄中找不到 FWEXT / FENESTRA 或 sc*.rec 檔案（請選擇記憶卡內的 FWEXT 或舊版 FENESTRA 資料夾）。',
+      loadedCardRo: (head, occ0, occ1, dir) => `已讀取${dir ? ' ' + dir : '記憶卡'}（head #${head}）：照片 ${occ0} / 影片 ${occ1} 槽。編輯完成後請點「儲存到記憶卡 (.zip)」`,
       writingCard: (i, total, name) => `正在寫入記憶卡 (${i}/${total}) · ${name}…`,
       writingBtn: (i, total) => `寫卡中 ${i}/${total}`,
       writeSizeMismatch: (name) => `寫入 ${name} 後驗證長度不符。`,
@@ -5706,7 +5706,7 @@ return {serialize, deserialize};
       pendingSaveSuffix: ' · 點右上角「儲存到記憶卡」寫回記憶卡',
       noUnsavedChanges: (head) => `目前記憶卡資料（head #${head}）沒有新的變更。`,
       addFilterFirst: '請先在左側槽位加入至少一個濾鏡再儲存。',
-      exportedRecFiles: (names) => `已匯出 ${names} → 解壓縮放入記憶卡 FENESTRA 資料夾即可`,
+      exportedRecFiles: (names, dir) => `已匯出 ${names} → 解壓縮放入記憶卡 ${dir || 'FWEXT（舊卡 FENESTRA）'} 資料夾即可`,
       noValidFilterFiles: '找不到有效的 .NP3、.cube 或包含 .NP3 的 .zip 檔案。',
       parsingNp3: (i, total, name) => `正在解析 .NP3 (${i}/${total}) · ${name}…`,
       convertingCube: (name, i, total) => `正在轉換 ${name} (${i}/${total})…`,
@@ -5739,13 +5739,13 @@ return {serialize, deserialize};
     ja: {
       docTitle: 'Nikon スロットマネージャー',
       brandTitle: 'Nikon スロットマネージャー',
-      brandSub: 'メモリーカード FENESTRA スロット直接管理',
+      brandSub: 'メモリーカード FWEXT スロット直接管理',
       stateOffline: 'オフライン編集',
-      stateRw: 'カード接続中 · FENESTRA',
-      stateRo: 'カード読込済 · ZIP書出',
-      openCardBtn: '📂 カードの FENESTRA を開く',
-      reopenCardBtn: '📂 FENESTRA を切替',
-      openCardTip: 'メモリーカード内の FENESTRA フォルダを選択（DCIM 写真をスキャンせず直接読み書き）',
+      stateRw: (dir = 'FWEXT') => `カード接続中 · ${dir}`,
+      stateRo: (dir) => (dir ? `カード読込済 · ${dir} (ZIP)` : 'カード読込済 · ZIP書出'),
+      openCardBtn: '📂 カードの FWEXT を開く',
+      reopenCardBtn: '📂 FWEXT を切替',
+      openCardTip: 'メモリーカード内の FWEXT フォルダ（旧 FENESTRA にも対応）を選択（DCIM 写真をスキャンせず直接読み書き）',
       saveZipBtn: '💾 カードへ保存 (.zip)',
       saveZipPending: (n) => `💾 カードへ保存 (${n}) (.zip)`,
       refreshRwBtn: '↻ 再読み込み',
@@ -5811,12 +5811,12 @@ return {serialize, deserialize};
       repCustomName: 'カメラ表示名 (1–19 ASCII)',
       repPickFileBtn: 'ローカルファイル…',
       writeSlotBtn: '書き込む',
-      initHint: '右上の「カードの FENESTRA を開く」からカード内の FENESTRA フォルダを選ぶと直接読み書きできます',
-      connectedRw: (head, occ0, occ1) => `FENESTRA 直接接続済 (head #${head})：写真 ${occ0} / 動画 ${occ1} スロット、変更は即時保存`,
-      loadedRo: (head) => `FENESTRA を読み取り専用で読込 (head #${head})：保存は右上の ZIP 書出を使用`,
-      driveRootBlocked: 'ドライブのルートは開けません。カード内の FENESTRA フォルダを選択してください。',
-      noFenestraFound: '選択したフォルダ内に FENESTRA または sc*.rec が見つかりません。',
-      loadedCardRo: (head, occ0, occ1) => `カード読込済 (head #${head})：写真 ${occ0} / 動画 ${occ1}。編集後に「カードへ保存 (.zip)」をクリック`,
+      initHint: '「カードの FWEXT を開く」でカード内の FWEXT（旧 FENESTRA 対応）を選択',
+      connectedRw: (head, occ0, occ1, dir = 'FWEXT') => `${dir} 直接接続済 (head #${head})：写真 ${occ0} / 動画 ${occ1} スロット、変更は即時保存`,
+      loadedRo: (head, dir = 'FWEXT') => `${dir} を読み取り専用で読込 (head #${head})：保存は右上の ZIP 書出を使用`,
+      driveRootBlocked: 'ドライブのルートは開けません。カード内の FWEXT（または旧 FENESTRA）フォルダを選択してください。',
+      noCardDirFound: '選択したフォルダ内に FWEXT / FENESTRA または sc*.rec が見つかりません。',
+      loadedCardRo: (head, occ0, occ1, dir) => `${dir ? dir + ' ' : 'カード'}読込済 (head #${head})：写真 ${occ0} / 動画 ${occ1}。編集後に「カードへ保存 (.zip)」をクリック`,
       writingCard: (i, total, name) => `カードへ書き込み中 (${i}/${total}) · ${name}…`,
       writingBtn: (i, total) => `書込中 ${i}/${total}`,
       writeSizeMismatch: (name) => `${name} の書き込み後のサイズ検証に失敗しました。`,
@@ -5825,7 +5825,7 @@ return {serialize, deserialize};
       pendingSaveSuffix: ' · 右上の「カードへ保存」で .rec を書き出し',
       noUnsavedChanges: (head) => `未保存の変更はありません (head #${head})。`,
       addFilterFirst: '先にスロットへフィルターを1つ以上追加してください。',
-      exportedRecFiles: (names) => `${names} を書き出しました → カードの FENESTRA フォルダへコピーしてください`,
+      exportedRecFiles: (names, dir) => `${names} を書き出しました → カードの ${dir || 'FWEXT（旧カードは FENESTRA）'} フォルダへコピーしてください`,
       noValidFilterFiles: '有効な .NP3 / .cube / .zip ファイルが見つかりません。',
       parsingNp3: (i, total, name) => `.NP3 を解析中 (${i}/${total}) · ${name}…`,
       convertingCube: (name, i, total) => `${name} を変換中 (${i}/${total})…`,
@@ -5858,13 +5858,13 @@ return {serialize, deserialize};
     ko: {
       docTitle: 'Nikon 슬롯 매니저',
       brandTitle: 'Nikon 슬롯 매니저',
-      brandSub: '메모리카드 FENESTRA 슬롯 직접 관리',
+      brandSub: '메모리카드 FWEXT 슬롯 직접 관리',
       stateOffline: '오프라인 편집',
-      stateRw: '카드 직접 연결 · FENESTRA',
-      stateRo: '카드 불러옴 · ZIP 내보내기',
-      openCardBtn: '📂 카드 FENESTRA 열기',
-      reopenCardBtn: '📂 FENESTRA 변경',
-      openCardTip: '메모리카드 내 FENESTRA 폴더를 선택하세요 (DCIM 사진 스캔 없이 직접 읽기/쓰기)',
+      stateRw: (dir = 'FWEXT') => `카드 직접 연결 · ${dir}`,
+      stateRo: (dir) => (dir ? `카드 불러옴 · ${dir} (ZIP)` : '카드 불러옴 · ZIP 내보내기'),
+      openCardBtn: '📂 카드 FWEXT 열기',
+      reopenCardBtn: '📂 FWEXT 변경',
+      openCardTip: '메모리카드 내 FWEXT 폴더(구버전 FENESTRA 호환)를 선택하세요 (DCIM 사진 스캔 없이 직접 읽기/쓰기)',
       saveZipBtn: '💾 카드에 저장 (.zip)',
       saveZipPending: (n) => `💾 카드에 저장 (${n}) (.zip)`,
       refreshRwBtn: '↻ 다시 읽기',
@@ -5930,12 +5930,12 @@ return {serialize, deserialize};
       repCustomName: '카메라 표시 이름 (1–19 ASCII)',
       repPickFileBtn: '로컬 파일 선택…',
       writeSlotBtn: '슬롯에 쓰기',
-      initHint: '오른쪽 상단의 "카드 FENESTRA 열기"를 눌러 메모리카드의 FENESTRA 폴더를 선택하면 실시간 읽기/쓰기가 가능합니다',
-      connectedRw: (head, occ0, occ1) => `FENESTRA 직접 연결됨 (head #${head}): 사진 ${occ0}, 동영상 ${occ1} 슬롯`,
-      loadedRo: (head) => `FENESTRA 읽기 전용으로 불러옴 (head #${head}): 저장하려면 ZIP 내보내기를 사용하세요`,
-      driveRootBlocked: '브라우저에서 드라이브 루트를 직접 열 수 없습니다. 카드 안의 FENESTRA 폴더를 선택하세요.',
-      noFenestraFound: '선택한 폴더에서 FENESTRA 또는 sc*.rec 파일을 찾을 수 없습니다.',
-      loadedCardRo: (head, occ0, occ1) => `카드 불러옴 (head #${head}): 사진 ${occ0}, 동영상 ${occ1}. 편집 후 "카드에 저장 (.zip)" 클릭`,
+      initHint: '"카드 FWEXT 열기"로 카드의 FWEXT(구버전 FENESTRA 호환) 폴더를 선택하세요',
+      connectedRw: (head, occ0, occ1, dir = 'FWEXT') => `${dir} 직접 연결됨 (head #${head}): 사진 ${occ0}, 동영상 ${occ1} 슬롯`,
+      loadedRo: (head, dir = 'FWEXT') => `${dir} 읽기 전용으로 불러옴 (head #${head}): 저장하려면 ZIP 내보내기를 사용하세요`,
+      driveRootBlocked: '브라우저에서 드라이브 루트를 직접 열 수 없습니다. 카드 안의 FWEXT(또는 구버전 FENESTRA) 폴더를 선택하세요.',
+      noCardDirFound: '선택한 폴더에서 FWEXT / FENESTRA 또는 sc*.rec 파일을 찾을 수 없습니다.',
+      loadedCardRo: (head, occ0, occ1, dir) => `${dir ? dir + ' ' : '카드 '}불러옴 (head #${head}): 사진 ${occ0}, 동영상 ${occ1}. 편집 후 "카드에 저장 (.zip)" 클릭`,
       writingCard: (i, total, name) => `카드에 쓰는 중 (${i}/${total}) · ${name}…`,
       writingBtn: (i, total) => `쓰기 중 ${i}/${total}`,
       writeSizeMismatch: (name) => `${name} 쓰기 후 크기 검증에 실패했습니다.`,
@@ -5944,7 +5944,7 @@ return {serialize, deserialize};
       pendingSaveSuffix: ' · 오른쪽 상단 "카드에 저장"으로 .rec 내보내기',
       noUnsavedChanges: (head) => `저장되지 않은 변경 사항이 없습니다 (head #${head}).`,
       addFilterFirst: '먼저 슬롯에 필터를 하나 이상 추가하세요.',
-      exportedRecFiles: (names) => `${names} 내보냄 — 카드의 FENESTRA/ 폴더에 복사하세요`,
+      exportedRecFiles: (names, dir) => `${names} 내보냄 — 카드의 ${dir ? dir + '/' : 'FWEXT/ (구버전 FENESTRA/)'} 폴더에 복사하세요`,
       noValidFilterFiles: '유효한 .NP3, .cube 또는 .zip 필터 파일을 찾을 수 없습니다.',
       parsingNp3: (i, total, name) => `.NP3 분석 중 (${i}/${total}) · ${name}…`,
       convertingCube: (name, i, total) => `${name} 변환 중 (${i}/${total})…`,
@@ -5977,13 +5977,13 @@ return {serialize, deserialize};
     de: {
       docTitle: 'Nikon Slot-Manager',
       brandTitle: 'Nikon Slot-Manager',
-      brandSub: 'Direkter Speicherkarten-FENESTRA-Slot-Manager',
+      brandSub: 'Direkter Speicherkarten-FWEXT-Slot-Manager',
       stateOffline: 'Offline-Planung',
-      stateRw: 'Karte verbunden · FENESTRA',
-      stateRo: 'Karte geladen · ZIP-Export',
-      openCardBtn: '📂 FENESTRA öffnen',
-      reopenCardBtn: '📂 FENESTRA wechseln',
-      openCardTip: 'FENESTRA-Ordner auf der Speicherkarte auswählen (direktes Lesen/Schreiben ohne DCIM-Scan)',
+      stateRw: (dir = 'FWEXT') => `Karte verbunden · ${dir}`,
+      stateRo: (dir) => (dir ? `Karte geladen · ${dir} (ZIP)` : 'Karte geladen · ZIP-Export'),
+      openCardBtn: '📂 FWEXT öffnen',
+      reopenCardBtn: '📂 FWEXT wechseln',
+      openCardTip: 'FWEXT-Ordner (oder alten FENESTRA-Ordner) auf der Speicherkarte auswählen (direktes Lesen/Schreiben ohne DCIM-Scan)',
       saveZipBtn: '💾 Auf Karte speichern (.zip)',
       saveZipPending: (n) => `💾 Karte speichern (${n}) (.zip)`,
       refreshRwBtn: '↻ Neu laden',
@@ -6049,12 +6049,12 @@ return {serialize, deserialize};
       repCustomName: 'Kameraname (1–19 ASCII)',
       repPickFileBtn: 'Lokale Datei…',
       writeSlotBtn: 'In Slot schreiben',
-      initHint: 'Klicken Sie auf „FENESTRA öffnen“ und wählen Sie den FENESTRA-Ordner Ihrer Karte für direkten R/W-Zugriff',
-      connectedRw: (head, occ0, occ1) => `FENESTRA R/W verbunden (head #${head}): Foto ${occ0}, Video ${occ1}`,
-      loadedRo: (head) => `FENESTRA schreibgeschützt geladen (head #${head}): Zum Speichern ZIP exportieren`,
-      driveRootBlocked: 'Laufwerksstamm gesperrt: Bitte öffnen Sie stattdessen den Unterordner FENESTRA auf der Karte.',
-      noFenestraFound: 'Kein FENESTRA-Ordner oder sc*.rec-Dateien im gewählten Verzeichnis gefunden.',
-      loadedCardRo: (head, occ0, occ1) => `Karte geladen (head #${head}): Foto ${occ0}, Video ${occ1}. Zum Export auf Speichern klicken`,
+      initHint: 'Auf „FWEXT öffnen“ klicken und FWEXT (oder FENESTRA) auf der Karte wählen',
+      connectedRw: (head, occ0, occ1, dir = 'FWEXT') => `${dir} R/W verbunden (head #${head}): Foto ${occ0}, Video ${occ1}`,
+      loadedRo: (head, dir = 'FWEXT') => `${dir} schreibgeschützt geladen (head #${head}): Zum Speichern ZIP exportieren`,
+      driveRootBlocked: 'Laufwerksstamm gesperrt: Bitte öffnen Sie stattdessen den Unterordner FWEXT (oder FENESTRA) auf der Karte.',
+      noCardDirFound: 'Kein FWEXT- / FENESTRA-Ordner oder sc*.rec-Dateien im gewählten Verzeichnis gefunden.',
+      loadedCardRo: (head, occ0, occ1, dir) => `${dir || 'Karte'} geladen (head #${head}): Foto ${occ0}, Video ${occ1}. Zum Export auf Speichern klicken`,
       writingCard: (i, total, name) => `Schreibe auf Karte (${i}/${total}) · ${name}…`,
       writingBtn: (i, total) => `Schreibe ${i}/${total}`,
       writeSizeMismatch: (name) => `Größenprüfung nach dem Schreiben von ${name} fehlgeschlagen.`,
@@ -6063,7 +6063,7 @@ return {serialize, deserialize};
       pendingSaveSuffix: ' · Zum Exportieren von .rec auf Speichern klicken',
       noUnsavedChanges: (head) => `Keine ungespeicherten Änderungen (head #${head}).`,
       addFilterFirst: 'Fügen Sie zuerst mindestens einen Filter hinzu.',
-      exportedRecFiles: (names) => `${names} exportiert — in FENESTRA/ auf die Karte kopieren`,
+      exportedRecFiles: (names, dir) => `${names} exportiert — in ${dir ? dir + '/' : 'FWEXT/ (oder altes FENESTRA/)'} auf die Karte kopieren`,
       noValidFilterFiles: 'Keine gültigen .NP3-, .cube- oder .zip-Filterdateien gefunden.',
       parsingNp3: (i, total, name) => `Analysiere .NP3 (${i}/${total}) · ${name}…`,
       convertingCube: (name, i, total) => `Konvertiere ${name} (${i}/${total})…`,
@@ -6096,13 +6096,13 @@ return {serialize, deserialize};
     fr: {
       docTitle: 'Nikon Slot Manager',
       brandTitle: 'Nikon Slot Manager',
-      brandSub: 'Gestion directe des emplacements FENESTRA sur carte',
+      brandSub: 'Gestion directe des emplacements FWEXT sur carte',
       stateOffline: 'Mode hors ligne',
-      stateRw: 'Carte connectée · FENESTRA',
-      stateRo: 'Carte chargée · Export ZIP',
-      openCardBtn: '📂 Ouvrir FENESTRA',
-      reopenCardBtn: '📂 Changer FENESTRA',
-      openCardTip: 'Sélectionnez le dossier FENESTRA sur votre carte mémoire (lecture/écriture directe sans scanner DCIM)',
+      stateRw: (dir = 'FWEXT') => `Carte connectée · ${dir}`,
+      stateRo: (dir) => (dir ? `Carte chargée · ${dir} (ZIP)` : 'Carte chargée · Export ZIP'),
+      openCardBtn: '📂 Ouvrir FWEXT',
+      reopenCardBtn: '📂 Changer FWEXT',
+      openCardTip: 'Sélectionnez le dossier FWEXT (ou l’ancien dossier FENESTRA) sur votre carte mémoire (lecture/écriture directe sans scanner DCIM)',
       saveZipBtn: '💾 Enregistrer (.zip)',
       saveZipPending: (n) => `💾 Enregistrer (${n}) (.zip)`,
       refreshRwBtn: '↻ Recharger',
@@ -6168,12 +6168,12 @@ return {serialize, deserialize};
       repCustomName: 'Nom sur l’appareil (1–19 ASCII)',
       repPickFileBtn: 'Fichier local…',
       writeSlotBtn: 'Écrire',
-      initHint: 'Cliquez sur « Ouvrir FENESTRA » et choisissez le dossier FENESTRA de votre carte pour la lecture/écriture directe',
-      connectedRw: (head, occ0, occ1) => `FENESTRA connecté L/É (head #${head}) : Photo ${occ0}, Vidéo ${occ1}`,
-      loadedRo: (head) => `FENESTRA chargé en lecture seule (head #${head}) : exportez en ZIP pour enregistrer`,
-      driveRootBlocked: 'Racine du lecteur bloquée : ouvrez le sous-dossier FENESTRA de la carte à la place.',
-      noFenestraFound: 'Aucun dossier FENESTRA ni fichier sc*.rec trouvé dans ce répertoire.',
-      loadedCardRo: (head, occ0, occ1) => `Carte chargée (head #${head}) : Photo ${occ0}, Vidéo ${occ1}. Cliquez sur Enregistrer pour exporter .rec`,
+      initHint: 'Cliquez sur « Ouvrir FWEXT » et choisissez FWEXT (ou FENESTRA) sur la carte',
+      connectedRw: (head, occ0, occ1, dir = 'FWEXT') => `${dir} connecté L/É (head #${head}) : Photo ${occ0}, Vidéo ${occ1}`,
+      loadedRo: (head, dir = 'FWEXT') => `${dir} chargé en lecture seule (head #${head}) : exportez en ZIP pour enregistrer`,
+      driveRootBlocked: 'Racine du lecteur bloquée : ouvrez le sous-dossier FWEXT (ou FENESTRA) de la carte à la place.',
+      noCardDirFound: 'Aucun dossier FWEXT / FENESTRA ni fichier sc*.rec trouvé dans ce répertoire.',
+      loadedCardRo: (head, occ0, occ1, dir) => `${dir ? dir + ' chargé' : 'Carte chargée'} (head #${head}) : Photo ${occ0}, Vidéo ${occ1}. Cliquez sur Enregistrer pour exporter .rec`,
       writingCard: (i, total, name) => `Écriture sur carte (${i}/${total}) · ${name}…`,
       writingBtn: (i, total) => `Écriture ${i}/${total}`,
       writeSizeMismatch: (name) => `Échec de vérification de taille après écriture de ${name}.`,
@@ -6182,7 +6182,7 @@ return {serialize, deserialize};
       pendingSaveSuffix: ' · Cliquez sur Enregistrer pour exporter .rec',
       noUnsavedChanges: (head) => `Aucune modification non enregistrée (head #${head}).`,
       addFilterFirst: 'Ajoutez d’abord au moins un filtre.',
-      exportedRecFiles: (names) => `${names} exporté — copiez dans FENESTRA/ sur la carte`,
+      exportedRecFiles: (names, dir) => `${names} exporté — copiez dans ${dir ? dir + '/' : 'FWEXT/ (ou ancien FENESTRA/)'} sur la carte`,
       noValidFilterFiles: 'Aucun fichier filtre .NP3, .cube ou .zip valide trouvé.',
       parsingNp3: (i, total, name) => `Analyse .NP3 (${i}/${total}) · ${name}…`,
       convertingCube: (name, i, total) => `Conversion de ${name} (${i}/${total})…`,
@@ -6215,13 +6215,13 @@ return {serialize, deserialize};
     es: {
       docTitle: 'Nikon Slot Manager',
       brandTitle: 'Nikon Slot Manager',
-      brandSub: 'Gestor directo de ranuras FENESTRA en tarjeta',
+      brandSub: 'Gestor directo de ranuras FWEXT en tarjeta',
       stateOffline: 'Modo sin conexión',
-      stateRw: 'Tarjeta conectada · FENESTRA',
-      stateRo: 'Tarjeta cargada · Exportar ZIP',
-      openCardBtn: '📂 Abrir FENESTRA',
-      reopenCardBtn: '📂 Cambiar FENESTRA',
-      openCardTip: 'Seleccione la carpeta FENESTRA de su tarjeta de memoria (lectura/escritura directa sin escanear DCIM)',
+      stateRw: (dir = 'FWEXT') => `Tarjeta conectada · ${dir}`,
+      stateRo: (dir) => (dir ? `Tarjeta cargada · ${dir} (ZIP)` : 'Tarjeta cargada · Exportar ZIP'),
+      openCardBtn: '📂 Abrir FWEXT',
+      reopenCardBtn: '📂 Cambiar FWEXT',
+      openCardTip: 'Seleccione la carpeta FWEXT (o la antigua carpeta FENESTRA) de su tarjeta de memoria (lectura/escritura directa sin escanear DCIM)',
       saveZipBtn: '💾 Guardar en tarjeta (.zip)',
       saveZipPending: (n) => `💾 Guardar tarjeta (${n}) (.zip)`,
       refreshRwBtn: '↻ Recargar',
@@ -6287,12 +6287,12 @@ return {serialize, deserialize};
       repCustomName: 'Nombre en cámara (1–19 ASCII)',
       repPickFileBtn: 'Archivo local…',
       writeSlotBtn: 'Escribir ranura',
-      initHint: 'Haga clic en «Abrir FENESTRA» y elija la carpeta FENESTRA de su tarjeta para lectura/escritura directa',
-      connectedRw: (head, occ0, occ1) => `FENESTRA conectado L/E (head #${head}): Foto ${occ0}, Vídeo ${occ1}`,
-      loadedRo: (head) => `FENESTRA cargado en solo lectura (head #${head}): exporte ZIP para guardar`,
-      driveRootBlocked: 'El navegador bloquea la raíz de la unidad: abra la subcarpeta FENESTRA dentro de la tarjeta.',
-      noFenestraFound: 'No se encontró ninguna carpeta FENESTRA ni archivos sc*.rec en el directorio seleccionado.',
-      loadedCardRo: (head, occ0, occ1) => `Tarjeta cargada (head #${head}): Foto ${occ0}, Vídeo ${occ1}. Pulse Guardar para exportar .rec`,
+      initHint: 'Pulse «Abrir FWEXT» y elija FWEXT (o FENESTRA) en su tarjeta',
+      connectedRw: (head, occ0, occ1, dir = 'FWEXT') => `${dir} conectado L/E (head #${head}): Foto ${occ0}, Vídeo ${occ1}`,
+      loadedRo: (head, dir = 'FWEXT') => `${dir} cargado en solo lectura (head #${head}): exporte ZIP para guardar`,
+      driveRootBlocked: 'El navegador bloquea la raíz de la unidad: abra la subcarpeta FWEXT (o FENESTRA) dentro de la tarjeta.',
+      noCardDirFound: 'No se encontró ninguna carpeta FWEXT / FENESTRA ni archivos sc*.rec en el directorio seleccionado.',
+      loadedCardRo: (head, occ0, occ1, dir) => `${dir ? dir + ' cargado' : 'Tarjeta cargada'} (head #${head}): Foto ${occ0}, Vídeo ${occ1}. Pulse Guardar para exportar .rec`,
       writingCard: (i, total, name) => `Escribiendo en tarjeta (${i}/${total}) · ${name}…`,
       writingBtn: (i, total) => `Escribiendo ${i}/${total}`,
       writeSizeMismatch: (name) => `Error al verificar el tamaño tras escribir ${name}.`,
@@ -6301,7 +6301,7 @@ return {serialize, deserialize};
       pendingSaveSuffix: ' · Pulse Guardar para exportar .rec',
       noUnsavedChanges: (head) => `No hay cambios sin guardar (head #${head}).`,
       addFilterFirst: 'Añada primero al menos un filtro.',
-      exportedRecFiles: (names) => `Exportado ${names} — cópielo en FENESTRA/ de la tarjeta`,
+      exportedRecFiles: (names, dir) => `Exportado ${names} — cópielo en ${dir ? dir + '/' : 'FWEXT/ (o antiguo FENESTRA/)'} de la tarjeta`,
       noValidFilterFiles: 'No se encontraron archivos de filtro .NP3, .cube o .zip válidos.',
       parsingNp3: (i, total, name) => `Analizando .NP3 (${i}/${total}) · ${name}…`,
       convertingCube: (name, i, total) => `Convirtiendo ${name} (${i}/${total})…`,
@@ -6354,7 +6354,7 @@ return {serialize, deserialize};
   };
 });
 </script>
-<script>/* Nikon Picture Control Filter Slot Manager (Card FENESTRA/SC*.REC Direct R/W + Offline). */
+<script>/* Nikon Picture Control Filter Slot Manager (Card FWEXT/SC*.REC Direct R/W + Legacy FENESTRA + Offline). */
 (function () {
   'use strict';
 
@@ -6365,6 +6365,8 @@ return {serialize, deserialize};
   const SC = window.Z8SlotCard;
   const I18N_MOD = window.Z8SlotI18N;
   const GROUP_KEY_MAP = I18N_MOD.GROUP_KEY_MAP;
+  const PRIMARY_CARD_DIR = 'FWEXT';
+  const LEGACY_CARD_DIR = 'FENESTRA';
 
   function b64ToBytes(b64) {
     const bin = atob(b64);
@@ -6401,7 +6403,8 @@ return {serialize, deserialize};
     lang: 'en',
     busy: false,
     cardMode: 'offline', // 'offline' | 'ro' | 'rw'
-    fenestraDirHandle: null,
+    cardDirHandle: null,
+    cardDirName: null,
     cardFilesMap: new Map(),
     store: SC.createEmptyStore(64),
     currentBank: 0,
@@ -6692,34 +6695,55 @@ return {serialize, deserialize};
   // -------------------------------------------------------------------------
   // Card Directory I/O (Direct File System Access API R/W + Cross-Platform Fallback)
   // -------------------------------------------------------------------------
-  async function resolveFenestraDir(rootHandle) {
-    if (rootHandle.name.toUpperCase() === 'FENESTRA') return rootHandle;
+  function canonicalCardDirName(name) {
+    const raw = String(name || '').trim();
+    const upper = raw.toUpperCase();
+    if (upper === PRIMARY_CARD_DIR) return PRIMARY_CARD_DIR;
+    if (upper === LEGACY_CARD_DIR) return LEGACY_CARD_DIR;
+    return raw || PRIMARY_CARD_DIR;
+  }
+
+  async function resolveCardDir(rootHandle) {
+    const rootUpper = String(rootHandle.name || '').toUpperCase();
+    if (rootUpper === PRIMARY_CARD_DIR || rootUpper === LEGACY_CARD_DIR) {
+      return { handle: rootHandle, dirName: canonicalCardDirName(rootHandle.name) };
+    }
+    let fwextChild = null;
+    let fenestraChild = null;
+    let hasDirectSlotFiles = false;
     for await (const entry of rootHandle.values()) {
-      if (entry.kind === 'directory' && entry.name.toUpperCase() === 'FENESTRA') {
-        return entry;
+      if (entry.kind === 'directory') {
+        const up = entry.name.toUpperCase();
+        if (up === PRIMARY_CARD_DIR && !fwextChild) fwextChild = entry;
+        else if (up === LEGACY_CARD_DIR && !fenestraChild) fenestraChild = entry;
+      } else if (entry.kind === 'file') {
+        if (SC.parseScFilename(entry.name) || entry.name.toLowerCase() === 'slotcard.wlm') {
+          hasDirectSlotFiles = true;
+        }
       }
     }
-    for await (const entry of rootHandle.values()) {
-      if (entry.kind === 'file' && (SC.parseScFilename(entry.name) || entry.name.toLowerCase() === 'slotcard.wlm')) {
-        return rootHandle;
-      }
-    }
-    return rootHandle.getDirectoryHandle('FENESTRA', { create: true });
+    if (fwextChild) return { handle: fwextChild, dirName: PRIMARY_CARD_DIR };
+    if (fenestraChild) return { handle: fenestraChild, dirName: LEGACY_CARD_DIR };
+    if (hasDirectSlotFiles) return { handle: rootHandle, dirName: canonicalCardDirName(rootHandle.name) };
+    const created = await rootHandle.getDirectoryHandle(PRIMARY_CARD_DIR, { create: true });
+    return { handle: created, dirName: PRIMARY_CARD_DIR };
   }
 
   async function readFromDirHandle(dirHandle) {
-    const fenestraDir = await resolveFenestraDir(dirHandle);
+    const resolved = await resolveCardDir(dirHandle);
+    const cardDir = resolved.handle;
+    const dirName = resolved.dirName;
     let mode = 'rw';
-    if (typeof fenestraDir.queryPermission === 'function') {
-      let perm = await fenestraDir.queryPermission({ mode: 'readwrite' });
-      if (perm !== 'granted' && typeof fenestraDir.requestPermission === 'function') {
-        perm = await fenestraDir.requestPermission({ mode: 'readwrite' });
+    if (typeof cardDir.queryPermission === 'function') {
+      let perm = await cardDir.queryPermission({ mode: 'readwrite' });
+      if (perm !== 'granted' && typeof cardDir.requestPermission === 'function') {
+        perm = await cardDir.requestPermission({ mode: 'readwrite' });
       }
       if (perm !== 'granted') mode = 'ro';
     }
 
     const filesMap = new Map();
-    for await (const entry of fenestraDir.values()) {
+    for await (const entry of cardDir.values()) {
       if (entry.kind !== 'file') continue;
       const gen = SC.parseScFilename(entry.name);
       if (gen !== null) {
@@ -6730,7 +6754,8 @@ return {serialize, deserialize};
 
     state.store = SC.loadStoreFromFiles(filesMap);
     state.cardFilesMap = filesMap;
-    state.fenestraDirHandle = mode === 'rw' ? fenestraDir : null;
+    state.cardDirHandle = mode === 'rw' ? cardDir : null;
+    state.cardDirName = dirName;
     state.cardMode = mode;
     state.focusedSlot = null;
     state.renamingSlot = null;
@@ -6739,9 +6764,9 @@ return {serialize, deserialize};
     const occ0 = countOccupiedInBank(0);
     const occ1 = countOccupiedInBank(1);
     if (mode === 'rw') {
-      setStatusKey('connectedRw', [head, occ0, occ1], 'ok');
+      setStatusKey('connectedRw', [head, occ0, occ1, dirName], 'ok');
     } else {
-      setStatusKey('loadedRo', [head], 'ok');
+      setStatusKey('loadedRo', [head, dirName], 'ok');
     }
     renderAll();
   }
@@ -6778,33 +6803,65 @@ return {serialize, deserialize};
 
   async function loadRecFilesList(fileList) {
     const all = Array.from(fileList || []);
+    const fwextMatches = [];
     const fenestraMatches = [];
     const anyRecMatches = [];
+    let sawFwextDir = false;
+    let sawFenestraDir = false;
     let sawKnownCardFolder = all.length === 0;
 
     for (const f of all) {
-      const rel = f.webkitRelativePath || f.name;
-      if (/(^|\/)(FENESTRA|DCIM|NIKON)(\/|$)/i.test(rel)) sawKnownCardFolder = true;
+      const rel = String(f.webkitRelativePath || f.name || '').replace(/\\/g, '/');
+      if (/(^|\/)FWEXT(\/|$)/i.test(rel)) {
+        sawFwextDir = true;
+        sawKnownCardFolder = true;
+      }
+      if (/(^|\/)FENESTRA(\/|$)/i.test(rel)) {
+        sawFenestraDir = true;
+        sawKnownCardFolder = true;
+      }
+      if (/(^|\/)(DCIM|NIKON)(\/|$)/i.test(rel)) sawKnownCardFolder = true;
       const gen = SC.parseScFilename(f.name);
       if (gen !== null) {
-        if (/(^|\/)FENESTRA\/[^/]+$/i.test(rel)) fenestraMatches.push({ gen, file: f });
-        else anyRecMatches.push({ gen, file: f });
+        if (/(^|\/)FWEXT\/[^/]+$/i.test(rel)) fwextMatches.push({ gen, file: f, rel });
+        else if (/(^|\/)FENESTRA\/[^/]+$/i.test(rel)) fenestraMatches.push({ gen, file: f, rel });
+        else anyRecMatches.push({ gen, file: f, rel });
       }
     }
 
-    const picked = fenestraMatches.length ? fenestraMatches : anyRecMatches;
+    let picked;
+    let detectedDirName = null;
+    if (fwextMatches.length) {
+      picked = fwextMatches;
+      detectedDirName = PRIMARY_CARD_DIR;
+    } else if (fenestraMatches.length) {
+      picked = fenestraMatches;
+      detectedDirName = LEGACY_CARD_DIR;
+    } else {
+      picked = anyRecMatches;
+      if (anyRecMatches.length) {
+        const parts = anyRecMatches[0].rel.split('/').filter(Boolean);
+        if (parts.length >= 2) detectedDirName = canonicalCardDirName(parts[parts.length - 2]);
+      } else if (sawFwextDir) {
+        detectedDirName = PRIMARY_CARD_DIR;
+      } else if (sawFenestraDir) {
+        detectedDirName = LEGACY_CARD_DIR;
+      }
+    }
+
     const filesMap = new Map();
     for (const item of picked) {
       filesMap.set(item.gen, new Uint8Array(await item.file.arrayBuffer()));
     }
 
     if (filesMap.size === 0 && !sawKnownCardFolder) {
-      throw new Error(t('noFenestraFound'));
+      throw new Error(t('noCardDirFound'));
     }
 
     state.store = SC.loadStoreFromFiles(filesMap);
     state.cardFilesMap = filesMap;
-    state.fenestraDirHandle = null;
+    state.cardDirHandle = null;
+    state.cardDirName = detectedDirName;
     state.cardMode = 'ro';
     state.focusedSlot = null;
     state.renamingSlot = null;
@@ -6812,13 +6869,13 @@ return {serialize, deserialize};
     const head = state.store.head;
     const occ0 = countOccupiedInBank(0);
     const occ1 = countOccupiedInBank(1);
-    setStatusKey('loadedCardRo', [head, occ0, occ1], 'ok');
+    setStatusKey('loadedCardRo', [head, occ0, occ1, detectedDirName], 'ok');
     renderAll();
   }
 
   async function persistAfterMutation(actionSummary, progStart = null) {
     const evalSummary = () => (typeof actionSummary === 'function' ? actionSummary() : String(actionSummary || ''));
-    if (state.cardMode === 'rw' && state.fenestraDirHandle) {
+    if (state.cardMode === 'rw' && state.cardDirHandle) {
       const ownsProgress = progStart === null;
       const basePct = ownsProgress ? 20 : progStart;
       const spanPct = 100 - basePct;
@@ -6833,7 +6890,7 @@ return {serialize, deserialize};
           updateBusyButtonLabel(t('writingBtn', i + 1, total));
           await nextFrame();
 
-          const fh = await state.fenestraDirHandle.getFileHandle(item.name, { create: true });
+          const fh = await state.cardDirHandle.getFileHandle(item.name, { create: true });
           const writable = await fh.createWritable();
           await writable.write(item.data);
           await writable.close();
@@ -6851,7 +6908,7 @@ return {serialize, deserialize};
         finishProgress(false);
         // Keep edits safely in memory so user can fall back to ZIP export
         state.cardMode = 'ro';
-        state.fenestraDirHandle = null;
+        state.cardDirHandle = null;
         setStatus(() => t('directWriteFailed', formatError(err)), 'error');
       }
     } else {
@@ -6864,9 +6921,9 @@ return {serialize, deserialize};
 
   async function handleSaveOrReloadCard() {
     if (state.busy) return;
-    if (state.cardMode === 'rw' && state.fenestraDirHandle) {
+    if (state.cardMode === 'rw' && state.cardDirHandle) {
       try {
-        await readFromDirHandle(state.fenestraDirHandle);
+        await readFromDirHandle(state.cardDirHandle);
       } catch (err) {
         setStatusError(err);
       }
@@ -6900,8 +6957,13 @@ return {serialize, deserialize};
     }
 
     const zipBytes = Z8Zip.createZip(files.map((f) => ({ name: f.name, data: f.data })));
-    downloadBlob(zipBytes, 'Nikon-FENESTRA-Slots.zip', 'application/zip');
-    setStatusKey('exportedRecFiles', [files.map((f) => f.name).join(', ')], 'ok');
+    const knownExportDir =
+      state.cardDirName === PRIMARY_CARD_DIR || state.cardDirName === LEGACY_CARD_DIR
+        ? state.cardDirName
+        : null;
+    const zipFolderTag = knownExportDir === LEGACY_CARD_DIR ? LEGACY_CARD_DIR : PRIMARY_CARD_DIR;
+    downloadBlob(zipBytes, `Nikon-${zipFolderTag}-Slots.zip`, 'application/zip');
+    setStatusKey('exportedRecFiles', [files.map((f) => f.name).join(', '), knownExportDir], 'ok');
     renderAll();
   }
 
@@ -7200,7 +7262,7 @@ return {serialize, deserialize};
       return;
     }
 
-    const isRw = state.cardMode === 'rw' && Boolean(state.fenestraDirHandle);
+    const isRw = state.cardMode === 'rw' && Boolean(state.cardDirHandle);
     const compileWeight = isRw ? 55 : 98;
     const chunkSize = total >= 25 ? 5 : Math.max(1, Math.ceil(total / 8));
 
@@ -7352,11 +7414,12 @@ return {serialize, deserialize};
   function renderHeader() {
     els.cardStatePill.className = 'card-pill' + (state.cardMode === 'rw' ? ' rw' : state.cardMode === 'ro' ? ' ro' : '');
     const headSuffix = state.store.head > 0 ? ` (#${state.store.head})` : '';
+    const activeDir = state.cardDirName || PRIMARY_CARD_DIR;
     els.cardStateText.textContent =
       state.cardMode === 'rw'
-        ? t('stateRw') + headSuffix
+        ? t('stateRw', activeDir) + headSuffix
         : state.cardMode === 'ro'
-          ? t('stateRo') + headSuffix
+          ? t('stateRo', state.cardDirName) + headSuffix
           : t('stateOffline');
 
     els.btnOpenCard.textContent = state.cardMode === 'offline' ? t('openCardBtn') : t('reopenCardBtn');
